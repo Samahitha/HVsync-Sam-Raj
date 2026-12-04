@@ -46,9 +46,13 @@ module SyncGen #(
     output reg hsync, vsync, hblank, vblank,
     output reg active_video,
     output reg frame_start
+    
 );
+    // adding explicit declarations for the timing event wires.
+wire hsync_on, hsync_off, hblank_on, hblank_off;
+wire vsync_on, vsync_off, vblank_on, vblank_off;
 
-    // Determines when to turn on sync and blank signals
+
     assign hsync_on = (hcount == HSYNC_ON);
     assign hsync_off = (hcount == HSYNC_OFF);
     assign hblank_on = (hcount == HBLANK_ON);
@@ -61,9 +65,9 @@ module SyncGen #(
     initial begin
         hcount = {WIDTH{1'b0}};
         vcount = {WIDTH{1'b0}};
-        hsync = 1'b0;
+        hsync = 1'b1;
         hblank = 1'b0;
-        vsync = 1'b0;
+        vsync = 1'b1;
         vblank = 1'b0;
         active_video = 1'b0;  
         frame_start  = 1'b0;   
@@ -82,11 +86,11 @@ module SyncGen #(
     // Horizontal Sync
     always @(posedge clk or negedge rst) begin
         if(!rst)
-            hsync <= 1'b0;
-        else if (hsync_on)
             hsync <= 1'b1;
-        else if (hsync_off)
+        else if (hsync_on)
             hsync <= 1'b0;
+        else if (hsync_off)
+            hsync <= 1'b1;
         else
             hsync <= hsync;
     end
@@ -119,11 +123,11 @@ module SyncGen #(
     // Vertical Sync
     always @(posedge clk or negedge rst) begin
         if(!rst)
-            vsync <= 1'b0;
-        else if (vsync_on)
             vsync <= 1'b1;
-        else if (vsync_off)
+        else if (vsync_on)
             vsync <= 1'b0;
+        else if (vsync_off)
+            vsync <= 1'b1;
         else
             vsync <= vsync;
     end
